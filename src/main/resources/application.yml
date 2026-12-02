@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:smartpark;DB_CLOSE_DELAY=-1
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    defer-datasource-initialization: true
+    open-in-view: false
+
+smartpark:
+  auto-checkout:
+    enabled: true
+    max-minutes: 15
+    interval-ms: 60000
+  auth:
+    username: admin
+    password: admin123
+  jwt:
+    secret: ${SMARTPARK_JWT_SECRET:smartpark-dev-only-secret-change-me-0123456789-abcdefghijklmnopq}
+    expiration-minutes: 60
