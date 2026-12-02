@@ -32,6 +32,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, msg, req, null);
     }
 
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    ResponseEntity<ErrorResponse> badCredentials(Exception e, HttpServletRequest req) {
+        return build(HttpStatus.UNAUTHORIZED, "Invalid username or password", req, null);
+    }
+
     @ExceptionHandler(ConflictException.class)
     ResponseEntity<ErrorResponse> conflict(ConflictException e, HttpServletRequest req) {
         return build(HttpStatus.CONFLICT, e.getMessage(), req, null);
