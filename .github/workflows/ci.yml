@@ -28,3 +28,8 @@ jobs:
           path: |
             target/surefire-reports
             target/failsafe-reports
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartpark-jar
+          path: target/*.jar
