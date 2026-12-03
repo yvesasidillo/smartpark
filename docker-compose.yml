@@ -1,0 +1,9 @@
+services:
+  smartpark:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SMARTPARK_JWT_SECRET: ${SMARTPARK_JWT_SECRET:-dev-only-secret-dev-only-secret-dev-only-secret-dev-only-secret-0123}
+      SMARTPARK_AUTH_USERNAME: ${SMARTPARK_AUTH_USERNAME:-admin}
+      SMARTPARK_AUTH_PASSWORD: ${SMARTPARK_AUTH_PASSWORD:-admin123}
