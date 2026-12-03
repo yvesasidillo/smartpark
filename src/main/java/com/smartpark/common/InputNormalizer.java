@@ -1,7 +1,5 @@
 package com.smartpark.common;
 
-import java.util.Locale;
-
 public final class InputNormalizer {
 
     private InputNormalizer() {}
