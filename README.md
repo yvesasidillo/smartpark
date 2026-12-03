@@ -15,15 +15,19 @@ database behind. No external database or other services to set up.
 We need either JDK 17+ or Docker. Maven is already in the wrapper (`mvnw`) which automatically downloads.
 
 in terminal
+```
 mvnw.cmd spring-boot:run      # Windows
 docker compose up --build     # Docker
+```
 
 Application start on default http://localhost:8080. Give the first Docker build a few minutes, since it has to pull
 every dependency.
 
 ## Tests
 in terminal
-./mvnw verify
+```
+mvnw.cmd verify
+```
 
 That runs everything: unit tests (`*Test`) and the integration tests (`*IT`), which start the
 whole app against H2. `./mvnw test` only runs the unit tests, so we use `verify` when we want the real
@@ -36,8 +40,8 @@ Nothing in the tests waits on a real clock. Time comes from an injected `Clock`,
 Every endpoint except login needs a token. Log in as `admin` / `admin123`, then send the token as
 `Authorization: Bearer <token>`. Tokens last an hour.
 
-For test purposes only so environment variables are hard coded:
-`SMARTPARK_AUTH_USERNAME`, `SMARTPARK_AUTH_PASSWORD`, and `SMARTPARK_JWT_SECRET`
+These are test defaults only. We can override them, and the JWT secret, with the environment
+variables `SMARTPARK_AUTH_USERNAME`, `SMARTPARK_AUTH_PASSWORD`, and `SMARTPARK_JWT_SECRET`.
 
 ## Endpoints
 | Method | Path | Body | Returns |
@@ -116,10 +120,6 @@ curl -s -X POST $BASE/api/parking/check-in -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"licensePlate":"MOTO-77","lotId":"LOT-C"}'
 ```
 
-`Invoke-RestMethod` throws on any 4xx, hence the `try`/`catch` on the last one. It prints
-something like `The remote server returned an error: (409) Conflict.` If we want the JSON error
-body too, use the curl version or Postman.
-
 ## The 15-minute rule
 A job runs every 60 seconds and checks out any car that's been parked for more than 15 minutes.
 The car still gets charged, and its session ends up as `AUTO_CHECKED_OUT` instead of `CHECKED_OUT`.
@@ -139,6 +139,23 @@ Check a car in, wait a minute or so, and we'll see `Auto-checked-out ...` in the
 ## Database checking
 While the app is running, open http://localhost:8080/h2-console and connect with JDBC URL
 `jdbc:h2:mem:smartpark`, user `sa`, and no password.
+
+This only works when we run the app with `mvnw.cmd spring-boot:run`. Under Docker the page opens
+but refuses to connect, because H2 only allows connections from the same machine and the container
+sees us as a remote client. We leave it that way on purpose: opening the console to remote clients
+is a security risk.
+
+If we do want the console under Docker, change the `smartpark` service in `docker-compose.yml`:
+
+```yaml
+    ports:
+      - "127.0.0.1:8080:8080"                             # only this PC can reach the app
+    environment:
+      SPRING_H2_CONSOLE_SETTINGS_WEBALLOWOTHERS: "true"   # let H2 accept Docker's network
+```
+
+Then run `docker compose up --build` again. We need both lines. The second one on its own would let
+anyone on the same network open the console, and from there run code inside the container.
 
 ## Decisions/Limitations
 The brief left a few things open, so here's what I went with:
