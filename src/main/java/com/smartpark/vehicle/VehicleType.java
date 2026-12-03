@@ -1,7 +1,8 @@
 package com.smartpark.vehicle;
 
+import static com.smartpark.common.InputNormalizer.normalize;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
-import java.util.Locale;
 
 public enum VehicleType {
     CAR, MOTORCYCLE, TRUCK;
@@ -12,7 +13,7 @@ public enum VehicleType {
             return null;
         }
         try {
-            return valueOf(value.trim().toUpperCase(Locale.ROOT));
+            return valueOf(normalize(value));
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Unknown vehicle type: " + value);
         }
