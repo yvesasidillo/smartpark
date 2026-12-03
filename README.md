@@ -91,6 +91,15 @@ Open http://localhost:8080/swagger-ui.html while the app is running.
 2. Click **Authorize** at the top, paste the token and confirm. Every call now sends it.
 3. Pick any endpoint, **Try it out**, fill in the body and **Execute**.
 
+### With the Angular tester
+Needs Node 20.19+ (or 22.12+, or 24+).
+
+1. Start the API as above, so it is listening on port 8080.
+2. `cd smartpark-ui`
+3. `npm install`
+4. `npm start`
+5. Open http://localhost:4200, click **Login**, then try the lots, vehicles and parking forms.
+
 ### With Postman
 Import `postman/SmartPark.postman_collection.json` and hit **Run collection**. The Login request
 saves the token for us, and every request checks its own status code, including the 409 on LOT-C.

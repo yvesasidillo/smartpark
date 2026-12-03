@@ -1,0 +1,74 @@
+<h1>SmartPark tester</h1>
+
+<form class="bar" (ngSubmit)="login()">
+  <input name="u" [(ngModel)]="username" placeholder="username" aria-label="username" />
+  <input name="p" type="password" [(ngModel)]="password" placeholder="password" aria-label="password" />
+  <button type="submit">Login</button>
+  @if (loggedIn()) { <span class="ok">logged in</span> }
+</form>
+
+<div class="grid">
+  <div class="forms">
+    <section>
+      <h2>Lots</h2>
+      <form (ngSubmit)="createLot()">
+        <input name="lotId" [(ngModel)]="lot.lotId" placeholder="lotId" required />
+        <input name="location" [(ngModel)]="lot.location" placeholder="location" />
+        <input name="capacity" type="number" [(ngModel)]="lot.capacity" placeholder="capacity" />
+        <input name="cost" type="number" step="0.01" [(ngModel)]="lot.costPerMinute" placeholder="costPerMinute" />
+        <button type="submit">Create lot</button>
+      </form>
+      <div class="row" id="lot-find">
+        <input name="lotFind" [(ngModel)]="lotFind" placeholder="lot id" />
+        <button type="button" [disabled]="!lotFind.trim()" (click)="getLot()">Get</button>
+        <button type="button" [disabled]="!lotFind.trim()" (click)="getLot('/availability')">Availability</button>
+        <button type="button" [disabled]="!lotFind.trim()" (click)="getLot('/vehicles')">Parked cars</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Vehicles</h2>
+      <form (ngSubmit)="registerVehicle()">
+        <input name="plate" [(ngModel)]="vehicle.licensePlate" placeholder="licensePlate" />
+        <select name="type" [(ngModel)]="vehicle.type">
+          <option>CAR</option>
+          <option>MOTORCYCLE</option>
+          <option>TRUCK</option>
+        </select>
+        <input name="owner" [(ngModel)]="vehicle.ownerName" placeholder="ownerName" />
+        <button type="submit">Register</button>
+      </form>
+      <div class="row" id="vehicle-find">
+        <input name="plateFind" [(ngModel)]="plateFind" placeholder="license plate" />
+        <button type="button" [disabled]="!plateFind.trim()" (click)="getVehicle()">Get</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Parking</h2>
+      <form (ngSubmit)="doCheckIn()">
+        <input name="inPlate" [(ngModel)]="checkIn.licensePlate" placeholder="licensePlate" />
+        <input name="inLot" [(ngModel)]="checkIn.lotId" placeholder="lotId" />
+        <button type="submit">Check in</button>
+      </form>
+      <form (ngSubmit)="doCheckOut()">
+        <input name="outPlate" [(ngModel)]="checkOutPlate" placeholder="licensePlate" />
+        <button type="submit">Check out</button>
+      </form>
+    </section>
+  </div>
+
+  <aside class="result">
+    @if (last(); as r) {
+      <div class="call">{{ r.method }} {{ r.path }}</div>
+      <div class="status" [class.bad]="r.status >= 400 || r.status === 0">{{ r.status }} {{ r.statusText }}</div>
+      @if (r.status === 0) {
+        <p>No response — is the API running on port 8080?</p>
+      } @else {
+        <pre>{{ r.body | json }}</pre>
+      }
+    } @else {
+      <p>Responses show up here.</p>
+    }
+  </aside>
+</div>
