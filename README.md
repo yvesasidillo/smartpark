@@ -83,6 +83,14 @@ The app starts with some data already loaded, so we can go straight to checking 
 
 Everything is in memory, so a restart puts it all back to this.
 
+### With Swagger
+Open http://localhost:8080/swagger-ui.html while the app is running.
+
+1. Open **POST /api/auth/login**, click **Try it out**, send `{"username":"admin","password":"admin123"}`
+   and copy the `token` from the response.
+2. Click **Authorize** at the top, paste the token and confirm. Every call now sends it.
+3. Pick any endpoint, **Try it out**, fill in the body and **Execute**.
+
 ### With Postman
 Import `postman/SmartPark.postman_collection.json` and hit **Run collection**. The Login request
 saves the token for us, and every request checks its own status code, including the 409 on LOT-C.
