@@ -23,6 +23,8 @@ class DataLoadIT {
         ParkingLot b = lots.findById("LOT-B").orElseThrow();
         ParkingLot c = lots.findById("LOT-C").orElseThrow();
 
+        assertThat(a.getLocation()).isEqualTo("MAKATI");
+        assertThat(vehicles.findById("ABC-1234").orElseThrow().getOwnerName()).isEqualTo("JUAN DELA CRUZ");
         assertThat(a.getCapacity()).isEqualTo(5);
         assertThat(b.getCapacity()).isEqualTo(3);
         assertThat(c.getCapacity()).isEqualTo(1);

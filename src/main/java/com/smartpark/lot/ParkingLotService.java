@@ -1,5 +1,7 @@
 package com.smartpark.lot;
 
+import static com.smartpark.common.InputNormalizer.normalize;
+
 import com.smartpark.common.ConflictException;
 import com.smartpark.common.NotFoundException;
 import com.smartpark.lot.dto.AvailabilityResponse;
@@ -19,10 +21,12 @@ public class ParkingLotService {
 
     @Transactional
     public LotResponse register(CreateLotRequest r) {
-        if (repo.existsById(r.lotId())) {
-            throw new ConflictException("Parking lot " + r.lotId() + " already exists");
+        String id = normalize(r.lotId());
+        if (repo.existsById(id)) {
+            throw new ConflictException("Parking lot " + id + " already exists");
         }
-        return LotResponse.from(repo.save(new ParkingLot(r.lotId(), r.location(), r.capacity(), r.costPerMinute())));
+        String location = normalize(r.location());
+        return LotResponse.from(repo.save(new ParkingLot(id, location, r.capacity(), r.costPerMinute())));
     }
 
     @Transactional(readOnly = true)
@@ -32,7 +36,8 @@ public class ParkingLotService {
 
     @Transactional(readOnly = true)
     public ParkingLot getEntity(String lotId) {
-        return repo.findById(lotId).orElseThrow(() -> new NotFoundException("Parking lot " + lotId + " not found"));
+        String id = normalize(lotId);
+        return repo.findById(id).orElseThrow(() -> new NotFoundException("Parking lot " + id + " not found"));
     }
 
     @Transactional(readOnly = true)

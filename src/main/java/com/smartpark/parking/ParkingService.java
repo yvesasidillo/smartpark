@@ -1,9 +1,12 @@
 package com.smartpark.parking;
 
+import static com.smartpark.common.InputNormalizer.normalize;
+
 import com.smartpark.common.ConflictException;
 import com.smartpark.common.NotFoundException;
 import com.smartpark.lot.ParkingLot;
 import com.smartpark.lot.ParkingLotRepository;
+import com.smartpark.lot.ParkingLotService;
 import com.smartpark.parking.dto.CheckInRequest;
 import com.smartpark.parking.dto.CheckOutResponse;
 import com.smartpark.parking.dto.ParkedVehicleResponse;
@@ -40,19 +43,20 @@ public class ParkingService {
     /** Lock order is always vehicle, then lot, so parallel check-ins cannot deadlock. */
     @Transactional
     public SessionResponse checkIn(CheckInRequest r) {
-        String plate = VehicleService.normalizePlate(r.licensePlate());
+        String plate = normalize(r.licensePlate());
         Vehicle vehicle = vehicles.findByIdForUpdate(plate).orElseThrow(() -> vehicleNotFound(plate));
         sessions.findByVehicleLicensePlateAndStatus(plate, SessionStatus.ACTIVE).ifPresent(s -> {
             throw new ConflictException("Vehicle " + plate + " is already parked in lot " + s.getLot().getLotId());
         });
-        ParkingLot lot = lots.findByIdForUpdate(r.lotId()).orElseThrow(() -> lotNotFound(r.lotId()));
+        String lotId = normalize(r.lotId());
+        ParkingLot lot = lots.findByIdForUpdate(lotId).orElseThrow(() -> lotNotFound(lotId));
         lot.occupy();
         return SessionResponse.from(sessions.save(new ParkingSession(vehicle, lot, clock.instant())));
     }
 
     @Transactional
     public CheckOutResponse checkOut(String licensePlate) {
-        String plate = VehicleService.normalizePlate(licensePlate);
+        String plate = normalize(licensePlate);
         // lock order vehicle -> session -> lot; serializes check-out with check-in of the same car
         vehicles.findByIdForUpdate(plate).orElseThrow(() -> vehicleNotFound(plate));
         ParkingSession s = sessions.findByVehicleLicensePlateAndStatus(plate, SessionStatus.ACTIVE)
@@ -86,7 +90,8 @@ public class ParkingService {
     }
 
     @Transactional(readOnly = true)
-    public List<ParkedVehicleResponse> parkedVehicles(String lotId) {
+    public List<ParkedVehicleResponse> parkedVehicles(String rawLotId) {
+        String lotId = normalize(rawLotId);
         if (!lots.existsById(lotId)) {
             throw lotNotFound(lotId);
         }

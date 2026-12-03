@@ -32,7 +32,13 @@ class VehicleControllerIT {
         create("t5-abc-12", "CAR", "John Doe").andExpect(status().isCreated())
                 .andExpect(jsonPath("$.licensePlate").value("T5-ABC-12"))
                 .andExpect(jsonPath("$.type").value("CAR"))
-                .andExpect(jsonPath("$.ownerName").value("John Doe"));
+                .andExpect(jsonPath("$.ownerName").value("JOHN DOE"));
+    }
+
+    @Test
+    void register_ownerNameUppercased() throws Exception {
+        create("T9-OWN-1", "CAR", "Juan Cruz").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.ownerName").value("JUAN CRUZ"));
     }
 
     @Test
