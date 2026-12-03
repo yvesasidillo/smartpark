@@ -48,6 +48,17 @@ class ParkingFlowIT {
     }
 
     @Test
+    void lowercaseLotId_checkInAndListWork() throws Exception {
+        lot("T9-FL-1", 2);
+        vehicle("T9-FL-C1");
+        checkIn("T9-FL-C1", "t9-fl-1").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.lotId").value("T9-FL-1"));
+        getJson("/api/lots/t9-fl-1/vehicles").andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].licensePlate").value("T9-FL-C1"));
+    }
+
+    @Test
     void fullFlow() throws Exception {
         lot("T6-FLOW", 1);
         lot("T6-FLOW2", 5);
@@ -69,7 +80,7 @@ class ParkingFlowIT {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].licensePlate").value("T6-F-1"))
                 .andExpect(jsonPath("$[0].type").value("CAR"))
-                .andExpect(jsonPath("$[0].ownerName").value("Ann Lee"))
+                .andExpect(jsonPath("$[0].ownerName").value("ANN LEE"))
                 .andExpect(jsonPath("$[0].checkInTime").exists());
 
         checkIn("T6-F-2", "T6-FLOW").andExpect(status().isConflict());

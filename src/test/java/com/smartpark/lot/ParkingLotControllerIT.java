@@ -30,9 +30,24 @@ class ParkingLotControllerIT {
     @Test
     void createLot_returns201() throws Exception {
         create("T4-create", 10).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.lotId").value("T4-create"))
+                .andExpect(jsonPath("$.lotId").value("T4-CREATE"))
                 .andExpect(jsonPath("$.occupiedSpaces").value(0))
                 .andExpect(jsonPath("$.availableSpaces").value(10));
+    }
+
+    @Test
+    void lotIdAndLocation_normalizedToUpperCase() throws Exception {
+        mvc.perform(post("/api/lots").header("Authorization", AuthHelper.bearer(mvc))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"lotId\":\"t9-lc-1\",\"location\":\"Quezon City\",\"capacity\":3,\"costPerMinute\":0.50}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.lotId").value("T9-LC-1"))
+                .andExpect(jsonPath("$.location").value("QUEZON CITY"));
+        mvc.perform(get("/api/lots/t9-lc-1").header("Authorization", AuthHelper.bearer(mvc)))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/lots/t9-lc-1/availability").header("Authorization", AuthHelper.bearer(mvc)))
+                .andExpect(status().isOk());
+        create("T9-LC-1", 3).andExpect(status().isConflict());
     }
 
     @Test
